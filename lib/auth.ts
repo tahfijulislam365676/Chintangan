@@ -69,6 +69,13 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
     const { data: userData } = await supabase.auth.getUser();
     const user = userData.user;
     if (!user) return null;
+    // Start these now so they run alongside the profile and role queries (fewer round trips per page).
+    const related = Promise.all([
+        supabase.rpc("my_permissions"),
+        supabase.from("staff_languages").select("lang").eq("user_id", user.id),
+        supabase.from("staff_categories").select("category_id").eq("user_id", user.id),
+        supabase.from("staff_extra_roles").select("role").eq("user_id", user.id),
+    ]);
     // ui_lang exists only after the step-6 database update; fall back gracefully so nobody is locked out.
     let profile: { id: string; email: string | null; full_name: string | null; role: string; status: string; ui_lang?: string } | null = null;
     const first = await supabase.from("profiles").select("id,email,full_name,role,status,ui_lang").eq("id", user.id).maybeSingle();
@@ -83,12 +90,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
     const { data: roleRow } = await supabase.from("roles").select("label_bn,label_en,rank,scope_all,needs_categories,is_staff").eq("key", profile.role).maybeSingle();
     if (!roleRow || !roleRow.is_staff) return null;
     const manager = !!roleRow.scope_all;
-    const [perms, langs, cats, extra] = await Promise.all([
-        supabase.rpc("my_permissions"),
-        manager ? Promise.resolve({ data: [] as { lang: string }[] }) : supabase.from("staff_languages").select("lang").eq("user_id", user.id),
-        supabase.from("staff_categories").select("category_id").eq("user_id", user.id),
-        supabase.from("staff_extra_roles").select("role").eq("user_id", user.id),
-    ]);
+    const [perms, langs, cats, extra] = await related;
     const categoryIds = (cats.data ?? []).map((r) => r.category_id as string);
     return {
         id: profile.id,
@@ -98,7 +100,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
         uiLang: isAdminLang(profile.ui_lang) ? profile.ui_lang : "bn",
         // Super admin always has every permission (same as has_perm in SQL), even if my_permissions() in the database is outdated.
         permissions: profile.role === "super_admin" ? [...PERMISSIONS] : ((perms.data ?? []) as unknown as string[]).map(String),
-        languages: (langs.data ?? []).map((r) => r.lang as string),
+        languages: (manager ? [] : (langs.data ?? [])).map((r) => r.lang as string),
         allLanguages: manager,
         categoryIds,
         categoryLimited: !manager && (!!roleRow.needs_categories || categoryIds.length > 0),
