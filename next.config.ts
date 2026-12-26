@@ -38,6 +38,8 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    // Shared hosting (Hostinger) blocks the local TCP connection used by Turbopack child processes.
+    turbopackPluginRuntimeStrategy: "workerThreads",
     optimizePackageImports: ["lucide-react", "react-icons/fa6", "react-icons/fa", "react-icons/si"],
     // Dashboard image uploads (max 8 MB per file, validated again on the server).
     serverActions: { bodySizeLimit: "9mb" },
