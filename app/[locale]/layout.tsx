@@ -101,9 +101,11 @@ export default async function LocaleLayout({
                 <Header navigation={navigation} languages={languages} />
             </Suspense>
 
+            <AdSlot position="header" />
+
             <main lang={locale} dir={dir} className="min-h-[60vh] w-full bg-background text-foreground dark:bg-transparent">
                 {children}
-                <AdSlot />
+                <AdSlot position="footer" />
             </main>
 
             <Footer

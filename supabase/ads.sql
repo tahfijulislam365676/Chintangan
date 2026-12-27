@@ -12,3 +12,8 @@ drop policy if exists ads_write on public.ads;
 create policy ads_write on public.ads for all to authenticated using (public.has_perm('manage_settings')) with check (public.has_perm('manage_settings'));
 grant select on public.ads to anon, authenticated;
 grant insert, update, delete on public.ads to authenticated;
+alter table public.ads add column if not exists name text not null default '';
+alter table public.ads add column if not exists positions text[] not null default '{footer}';
+alter table public.ads add column if not exists pages text not null default 'all';
+alter table public.ads add column if not exists starts_on date;
+alter table public.ads add column if not exists ends_on date;

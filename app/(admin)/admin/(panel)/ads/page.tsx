@@ -7,19 +7,60 @@ import { createServerSupabase } from "@/lib/supabase/server";
 
 export const instant = false;
 
+const PLACES = [["header", "হেডারের নিচে"], ["sidebar", "সংবাদের পাশে"], ["article", "সংবাদের মাঝখানে"], ["footer", "ফুটারের আগে"]];
+
+type Row = { id: string; name: string; link_url: string; positions: string[]; pages: string; starts_on: string | null; ends_on: string | null; active: boolean };
+
+function AdForm({ ad }: { ad?: Row }) {
+    return (
+        <form action={save} className="grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="id" value={ad?.id ?? ""} />
+            <Field label="বিজ্ঞাপনের নাম"><input name="name" required defaultValue={ad?.name} className={inputCls} /></Field>
+            <Field label={ad ? "নতুন ছবির লিংক (বদলাতে চাইলে)" : "ছবির লিংক"}><input name="image" type="url" required={!ad} dir="ltr" className={inputCls} /></Field>
+            <Field label="ক্লিক করলে যেখানে যাবে"><input name="link" type="url" required dir="ltr" defaultValue={ad?.link_url} className={inputCls} /></Field>
+            <Field label="কোন পাতায়">
+                <select name="pages" defaultValue={ad?.pages ?? "all"} className={inputCls}><option value="all">সব পাতায়</option><option value="home">শুধু প্রথম পাতায়</option><option value="inner">প্রথম পাতা ছাড়া অন্যগুলোতে</option></select>
+            </Field>
+            <Field label="শুরুর তারিখ"><input name="starts" type="date" defaultValue={ad?.starts_on ?? ""} className={inputCls} /></Field>
+            <Field label="শেষের তারিখ"><input name="ends" type="date" defaultValue={ad?.ends_on ?? ""} className={inputCls} /></Field>
+            <div className="flex flex-wrap gap-4 text-sm sm:col-span-2">
+                {PLACES.map(([key, label]) => (
+                    <label key={key} className="flex items-center gap-1.5"><input type="checkbox" name="positions" value={key} defaultChecked={ad?.positions.includes(key)} />{label}</label>
+                ))}
+                <label className="flex items-center gap-1.5 font-semibold"><input type="checkbox" name="active" defaultChecked={ad?.active ?? true} />চালু</label>
+            </div>
+            <div className="flex gap-2">
+                <button className={btnPrimary}>{ad ? "সংরক্ষণ" : "যোগ করুন"}</button>
+                {ad && <button name="do" value="delete" formNoValidate className={btnGhost}>মুছুন</button>}
+            </div>
+        </form>
+    );
+}
+
 async function save(fd: FormData) {
     "use server";
     await requirePerm("manage_settings");
     const db = await createServerSupabase();
     const id = String(fd.get("id") ?? "");
     let error: unknown;
-    if (id) {
-        const q = db.from("ads");
-        ({ error } = fd.get("do") === "delete" ? await q.delete().eq("id", id) : await q.update({ active: fd.get("do") === "on" }).eq("id", id));
+    const action = String(fd.get("do") ?? "");
+    if (action === "delete") {
+        ({ error } = await db.from("ads").delete().eq("id", id));
     } else {
         const link = String(fd.get("link") ?? "").trim();
-        const img = await importImage(String(fd.get("image") ?? ""));
-        error = img.error || !/^https?:\/\//.test(link) || (await db.from("ads").insert({ image_url: img.url, link_url: link })).error;
+        const row = {
+            name: String(fd.get("name") ?? "").slice(0, 120), link_url: link,
+            positions: fd.getAll("positions").map(String), pages: String(fd.get("pages") ?? "all"),
+            starts_on: String(fd.get("starts") ?? "") || null, ends_on: String(fd.get("ends") ?? "") || null,
+            active: fd.get("active") === "on",
+        };
+        const image = String(fd.get("image") ?? "").trim();
+        const img = image ? await importImage(image) : {};
+        if (!/^https?:\/\//.test(link) || !row.positions.length || img.error || (!id && !img.url)) error = true;
+        else {
+            const values = img.url ? { ...row, image_url: img.url } : row;
+            ({ error } = id ? await db.from("ads").update(values).eq("id", id) : await db.from("ads").insert({ ...row, image_url: img.url }));
+        }
     }
     updateTag("content");
     redirect(error ? "/admin/ads?error=1" : "/admin/ads");
@@ -30,24 +71,13 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
     const { data, error } = await (await createServerSupabase()).from("ads").select("*").order("created_at", { ascending: false });
     return (
         <>
-            <PageTitle title="বিজ্ঞাপন" hint="চালু বিজ্ঞাপন পাবলিক সাইটের প্রতিটি পাতার নিচের দিকে দেখাবে।" />
+            <PageTitle title="বিজ্ঞাপন" hint="কোথায়, কোন পাতায় ও কত দিন দেখাবে তা বেছে নিন। সংবাদের পাশে ও মাঝখানের বিজ্ঞাপন শুধু সংবাদের পাতায় দেখায়।" />
             {((await searchParams).error || error) && <Notice kind="error">সংরক্ষণ করা যায়নি। লিংক দুটি ও ডেটাবেজের ads টেবিল যাচাই করুন।</Notice>}
-            <Card>
-                <form action={save} className="grid gap-3">
-                    <Field label="ছবির লিংক"><input name="image" type="url" required dir="ltr" className={inputCls} /></Field>
-                    <Field label="ক্লিক করলে যেখানে যাবে"><input name="link" type="url" required dir="ltr" className={inputCls} /></Field>
-                    <button className={btnPrimary}>যোগ করুন</button>
-                </form>
-            </Card>
+            <Card><AdForm /></Card>
             {(data ?? []).map((a) => (
                 <Card key={a.id} className="mt-3">
-                    <img src={a.image_url} alt="" className="max-h-32" />
-                    <p dir="ltr" className="break-all text-sm">{a.link_url}</p>
-                    <form action={save} className="mt-2 flex gap-2">
-                        <input type="hidden" name="id" value={a.id} />
-                        <button name="do" value={a.active ? "off" : "on"} className={btnGhost}>{a.active ? "বন্ধ করুন" : "চালু করুন"}</button>
-                        <button name="do" value="delete" className={btnGhost}>মুছুন</button>
-                    </form>
+                    <img src={a.image_url} alt="" className="mb-3 max-h-32" />
+                    <AdForm ad={a} />
                 </Card>
             ))}
         </>

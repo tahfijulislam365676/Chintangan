@@ -1,3 +1,4 @@
+import AdSlot, { splitBody } from "@/components/ad-slot";
 import { OG_DEFAULT, ogLocale, breadcrumbLd, ldScript } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -295,7 +296,14 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
                         ))}
                     </aside>
                 )}
-                <div className="article-body" dangerouslySetInnerHTML={{ __html: a.body }} />
+                <div className="flex flex-col gap-6 lg:flex-row">
+                    <div className="min-w-0 flex-1">
+                        <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[0] }} />
+                        <AdSlot position="article" className="my-6" />
+                        {splitBody(a.body)[1] && <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[1] }} />}
+                    </div>
+                    <AdSlot position="sidebar" className="shrink-0 lg:w-72" />
+                </div>
 
                 {a.sources && (
                     <section className="mt-8 border-t border-border pt-5">
