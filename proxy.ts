@@ -31,7 +31,11 @@ export async function proxy(request: NextRequest) {
                     },
                 },
             });
-            const { data } = await supabase.auth.getUser();
+            // Reading the session avoids a network call on every dashboard click (pages still verify the user on the server).
+            // The login page keeps the verified check, so a revoked session cannot cause a redirect loop.
+            const data = pathname === "/admin/login"
+                ? (await supabase.auth.getUser()).data
+                : { user: (await supabase.auth.getSession()).data.session?.user ?? null };
             const open = ["/admin/login", "/admin/setup", "/admin/forgot", "/admin/auth/callback"];
             if (!data.user && !open.includes(pathname)) {
                 return NextResponse.redirect(new URL("/admin/login", request.url));
@@ -58,7 +62,7 @@ export async function proxy(request: NextRequest) {
                     },
                 },
             });
-            await supabase.auth.getUser();
+            await supabase.auth.getSession(); // refreshes an expired token
             return response;
         }
         return NextResponse.next();

@@ -1,5 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
+import AdMedia, { isVideoLink } from "@/components/ad-media";
 
 export type Ad = { id: string; image_url: string; link_url: string; pages: string };
 
@@ -11,9 +12,16 @@ export default function AdList({ ads, className }: { ads: Ad[]; className: strin
     return (
         <aside aria-label="Advertisement" className={`flex flex-col items-center gap-3 ${className}`}>
             {shown.map((a) => (
-                <a key={a.id} href={a.link_url} target="_blank" rel="sponsored noopener noreferrer" className="max-w-full">
-                    <img src={a.image_url} alt="Advertisement" loading="lazy" className="h-auto max-h-64 max-w-full rounded-lg object-contain" />
-                </a>
+                <div key={a.id} className="flex w-full flex-col items-center gap-1">
+                    {isVideoLink(a.image_url) ? (
+                        <>
+                            <AdMedia src={a.image_url} />
+                            <a href={a.link_url} target="_blank" rel="sponsored noopener noreferrer" className="text-sm underline">Advertisement &#8599;</a>
+                        </>
+                    ) : (
+                        <a href={a.link_url} target="_blank" rel="sponsored noopener noreferrer" className="max-w-full"><AdMedia src={a.image_url} /></a>
+                    )}
+                </div>
             ))}
         </aside>
     );

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
+import AdMedia, { isVideoLink } from "@/components/ad-media";
 import { btnGhost, btnPrimary, Card, Field, inputCls, Notice, PageTitle } from "@/components/admin/ui";
 import { importImage } from "@/lib/actions/import-image";
 import { requirePerm } from "@/lib/auth";
@@ -16,7 +17,7 @@ function AdForm({ ad }: { ad?: Row }) {
         <form action={save} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="id" value={ad?.id ?? ""} />
             <Field label="বিজ্ঞাপনের নাম"><input name="name" required defaultValue={ad?.name} className={inputCls} /></Field>
-            <Field label={ad ? "নতুন ছবির লিংক (বদলাতে চাইলে)" : "ছবির লিংক"}><input name="image" type="url" required={!ad} dir="ltr" className={inputCls} /></Field>
+            <Field label={ad ? "নতুন ছবি বা ভিডিওর লিংক (বদলাতে চাইলে)" : "ছবি বা ভিডিওর লিংক (YouTube, .mp4, .webm)"}><input name="image" type="url" required={!ad} dir="ltr" className={inputCls} /></Field>
             <Field label="ক্লিক করলে যেখানে যাবে"><input name="link" type="url" required dir="ltr" defaultValue={ad?.link_url} className={inputCls} /></Field>
             <Field label="কোন পাতায়">
                 <select name="pages" defaultValue={ad?.pages ?? "all"} className={inputCls}><option value="all">সব পাতায়</option><option value="home">শুধু প্রথম পাতায়</option><option value="inner">প্রথম পাতা ছাড়া অন্যগুলোতে</option></select>
@@ -55,7 +56,7 @@ async function save(fd: FormData) {
             active: fd.get("active") === "on",
         };
         const image = String(fd.get("image") ?? "").trim();
-        const img = image ? await importImage(image) : {};
+        const img = image ? (isVideoLink(image) ? { url: image, error: undefined } : await importImage(image)) : { url: undefined, error: undefined };
         if (!/^https?:\/\//.test(link) || !row.positions.length || img.error || (!id && !img.url)) error = true;
         else {
             const values = img.url ? { ...row, image_url: img.url } : row;
@@ -76,7 +77,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
             <Card><AdForm /></Card>
             {(data ?? []).map((a) => (
                 <Card key={a.id} className="mt-3">
-                    <img src={a.image_url} alt="" className="mb-3 max-h-32" />
+                    <div className="mb-3 max-w-xs"><AdMedia src={a.image_url} /></div>
                     <AdForm ad={a} />
                 </Card>
             ))}
