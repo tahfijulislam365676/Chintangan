@@ -409,6 +409,20 @@ export async function updateLanguage(code: string, formData: FormData): Promise<
     redirect("/admin/languages?done=1");
 }
 
+/** Delete an added language. Built-in and default languages stay; the database refuses a language that still has content. */
+export async function deleteLanguage(code: string): Promise<void> {
+    const staff = await requirePerm("manage_languages");
+    if (!/^[a-z]{2,3}$/.test(code) || ["bn", "en", "ar", "ur"].includes(code)) redirect("/admin/languages?error=builtin");
+    const supabase = await createServerSupabase();
+    const { data, error } = await supabase.from("languages").delete().eq("code", code).eq("is_default", false).select("code");
+    if (error?.code === "23503") redirect("/admin/languages?error=used");
+    if (error || !data?.length) redirect("/admin/languages?error=delete");
+    await logActivity(supabase, staff, "language.delete", "language", code, {});
+    updateTag("content");
+    revalidatePath("/admin/languages");
+    redirect("/admin/languages?done=1");
+}
+
 /** Add a language to the list (starts disabled). The public site pages for a brand-new language also need a developer step. */
 export async function addLanguage(formData: FormData): Promise<void> {
     const staff = await requirePerm("manage_languages");

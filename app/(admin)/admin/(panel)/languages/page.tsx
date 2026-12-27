@@ -1,7 +1,7 @@
 import { Badge, btnGhost, btnPrimary, Card, Field, inputCls, Notice, PageTitle } from "@/components/admin/ui";
 import { adminLanguages } from "@/lib/admin-data";
 import { getT } from "@/lib/admin-t";
-import { addLanguage, updateLanguage } from "@/lib/actions/manage";
+import { addLanguage, deleteLanguage, updateLanguage } from "@/lib/actions/manage";
 import { requirePerm } from "@/lib/auth";
 import { locales } from "@/lib/i18n";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -15,6 +15,7 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
     const err: Record<string, string> = {
         name: t("নাম ও কোড ঠিকভাবে দিন (কোড ২-৩ ছোট ইংরেজি অক্ষর)।"), last: t("কমপক্ষে একটি ভাষা চালু থাকতে হবে।"),
         default: t("ডিফল্ট ভাষা বন্ধ করা যায় না। আগে অন্য ভাষাকে ডিফল্ট করুন।"), save: t("সংরক্ষণ করা যায়নি।"), exists: t("এই কোডের ভাষা আগেই আছে।"),
+        builtin: t("মূল ভাষা মোছা যায় না।"), used: t("এই ভাষায় লেখা বা তথ্য আছে, তাই মোছা যাবে না। চাইলে বন্ধ করে রাখুন।"), delete: t("ভাষাটি মোছা যায়নি। ডিফল্ট ভাষা হলে আগে অন্য ভাষাকে ডিফল্ট করুন।"),
     };
     return (
         <>
@@ -39,6 +40,14 @@ export default async function LanguagesPage({ searchParams }: { searchParams: Pr
                             </div>
                         </form>
                         {!(locales as readonly string[]).includes(l.code) && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{t("এই ভাষার পাবলিক সাইট পেজের জন্য ডেভেলপারের সহায়তা লাগবে।")}</p>}
+                        {!(locales as readonly string[]).includes(l.code) && !l.is_default && (
+                            <details className="mt-2 text-sm">
+                                <summary className="cursor-pointer text-red-600 dark:text-red-400">{t("ভাষা মুছুন")}</summary>
+                                <form action={deleteLanguage.bind(null, l.code)} className="mt-2">
+                                    <button className={btnGhost}>{t("হ্যাঁ, স্থায়ীভাবে মুছুন")}</button>
+                                </form>
+                            </details>
+                        )}
                     </Card>
                 ))}
             </div>
