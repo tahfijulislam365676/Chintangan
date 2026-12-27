@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    // WebP only: AVIF files are a little smaller but take far more CPU to make, which is slow on shared hosting.
+    formats: ["image/webp"],
     minimumCacheTTL: 2592000,
     remotePatterns: [
       ...(supabaseHost ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : []),

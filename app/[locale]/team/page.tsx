@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!isLocale(locale)) return {};
     const x = nrText(locale);
     return {
-        title: x.team, description: x.teamIntro,
+        title: `${x.team} | চিন্তাঙ্গন | Chintangan`, description: x.teamIntro,
         openGraph: { type: "website", title: x.team, description: x.teamIntro, url: `${siteUrl}/${locale}/team`, locale: ogLocale(locale), images: [OG_DEFAULT] },
         alternates: { canonical: `${siteUrl}/${locale}/team`, languages: Object.fromEntries(locales.map((l) => [l, `${siteUrl}/${l}/team`])) },
     };

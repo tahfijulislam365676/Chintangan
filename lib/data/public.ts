@@ -384,15 +384,13 @@ export async function getArticle(locale: Locale, slug: string): Promise<ArticleR
         article_translations: { lang: string; slug: string; status: string; published_at: string | null }[];
     };
 
-    let authorName: string | null = null;
-    let authorHandle: string | null = null;
-    if (row.author_id) {
-        const { data: au } = await sb.from("authors").select("full_name").eq("id", row.author_id).maybeSingle();
-        authorName = (au?.full_name as string) ?? null;
-        const { data: ps } = await sb.from("public_staff").select("handle").eq("id", row.author_id).maybeSingle();
-        authorHandle = (ps?.handle as string) ?? null;
-    }
-    const { data: corr } = await sb.from("article_corrections").select("kind,note,created_at").eq("article_id", row.id).eq("lang", locale).order("created_at", { ascending: true }).limit(20);
+    const [au, ps, { data: corr }] = await Promise.all([
+        row.author_id ? sb.from("authors").select("full_name").eq("id", row.author_id).maybeSingle() : null,
+        row.author_id ? sb.from("public_staff").select("handle").eq("id", row.author_id).maybeSingle() : null,
+        sb.from("article_corrections").select("kind,note,created_at").eq("article_id", row.id).eq("lang", locale).order("created_at", { ascending: true }).limit(20),
+    ]);
+    const authorName = (au?.data?.full_name as string | undefined) ?? null;
+    const authorHandle = (ps?.data?.handle as string | undefined) ?? null;
     const now = Date.now();
     const visible = row.article_translations.filter((x) => ["published", "scheduled"].includes(x.status) && x.published_at && Date.parse(x.published_at) <= now);
 

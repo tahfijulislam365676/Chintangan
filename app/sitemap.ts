@@ -11,20 +11,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         getAllPageSlugs(),
     ]);
     const staff = await getPublicStaff("bn");
-    const now = new Date();
+    // lastModified is given only where the real date is known (stories). Google ignores dates that always say "now".
+    const altFor = (path: string) => ({ languages: Object.fromEntries(locales.map((x) => [x, `${siteUrl}/${x}${path}`])) });
     const out: MetadataRoute.Sitemap = [];
 
     const alt = Object.fromEntries(locales.map((x) => [x, `${siteUrl}/${x}`]));
-    for (const l of locales) out.push({ url: `${siteUrl}/${l}`, lastModified: now, changeFrequency: "hourly", priority: 1, alternates: { languages: alt } });
+    for (const l of locales) out.push({ url: `${siteUrl}/${l}`, changeFrequency: "hourly", priority: 1, alternates: { languages: alt } });
     for (const l of locales) {
-        for (const s of categories) out.push({ url: `${siteUrl}/${l}/${encodeURIComponent(s)}`, lastModified: now, changeFrequency: "hourly", priority: 0.7 });
-        for (const s of pages.filter((x) => x !== "team")) out.push({ url: `${siteUrl}/${l}/${encodeURIComponent(s)}`, lastModified: now, changeFrequency: "monthly", priority: 0.3 });
+        for (const s of categories) out.push({ url: `${siteUrl}/${l}/${encodeURIComponent(s)}`, changeFrequency: "hourly", priority: 0.7, alternates: altFor(`/${encodeURIComponent(s)}`) });
+        for (const s of pages.filter((x) => x !== "team")) out.push({ url: `${siteUrl}/${l}/${encodeURIComponent(s)}`, changeFrequency: "monthly", priority: 0.3, alternates: altFor(`/${encodeURIComponent(s)}`) });
     }
     {
         const talt = Object.fromEntries(locales.map((x) => [x, `${siteUrl}/${x}/team`]));
         for (const l of locales) {
-            out.push({ url: `${siteUrl}/${l}/team`, lastModified: now, changeFrequency: "weekly", priority: 0.4, alternates: { languages: talt } });
-            if (staff.length) for (const m of staff) out.push({ url: `${siteUrl}/${l}/author/${m.handle}`, lastModified: now, changeFrequency: "weekly", priority: 0.4 });
+            out.push({ url: `${siteUrl}/${l}/team`, changeFrequency: "weekly", priority: 0.4, alternates: { languages: talt } });
+            if (staff.length) for (const m of staff) out.push({ url: `${siteUrl}/${l}/author/${m.handle}`, changeFrequency: "weekly", priority: 0.4 });
         }
     }
     for (const a of articles) {

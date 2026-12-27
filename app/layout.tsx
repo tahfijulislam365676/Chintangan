@@ -67,7 +67,8 @@ export const metadata: Metadata = {
         images: [{ url: "/images/og-default.png", width: 1200, height: 630, alt: "Chintangan" }],
     },
     twitter: { card: "summary_large_image", images: ["/images/og-default.png"] },
-    icons: { icon: "/favicon.ico", apple: "/images/logo-192.png" },
+    // Google Search shows this next to the result: square, size a multiple of 48px. /favicon.ico comes from app/favicon.ico.
+    icons: { icon: [{ url: "/images/logo-192.png", sizes: "192x192", type: "image/png" }], apple: "/images/logo-192.png" },
     alternates: { types: { "application/rss+xml": "/feed.xml" } },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
     // Paste the code Google Search Console gives you into NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION (see START-BN.md).

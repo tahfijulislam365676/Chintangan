@@ -15,6 +15,11 @@ export default function SaveButton({ articleId, locale, labels }: {
 
     useEffect(() => {
         let alive = true;
+        // No Supabase login cookie means signed out: answer without calling the server.
+        if (!/(^|;\s*)sb-[^=]*auth-token/.test(document.cookie)) {
+            const id = setTimeout(() => setState(null), 0);
+            return () => clearTimeout(id);
+        }
         void getSavedState(articleId).then((v) => { if (alive) setState(v); }).catch(() => { if (alive) setState(null); });
         return () => { alive = false; };
     }, [articleId]);

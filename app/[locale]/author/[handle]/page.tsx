@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const a = await getAuthor(handle, locale);
     if (!a) return {};
     return {
-        title: a.staff.name, description: a.staff.bio ?? `${a.staff.name} — ${a.staff.title}`,
+        title: `${a.staff.name} | চিন্তাঙ্গন | Chintangan`, description: a.staff.bio ?? `${a.staff.name} — ${a.staff.title}`,
         alternates: { canonical: `${siteUrl}/${locale}/author/${handle}` },
         openGraph: { type: "profile", title: a.staff.name, description: a.staff.bio ?? `${a.staff.name} — ${a.staff.title}`, url: `${siteUrl}/${locale}/author/${handle}`, locale: ogLocale(locale), images: a.staff.avatar ? [{ url: a.staff.avatar }] : [OG_DEFAULT] },
     };

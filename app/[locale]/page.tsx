@@ -64,6 +64,8 @@ export default async function HomePage({ params }: Props) {
     const { locale } = await params;
     if (!isLocale(locale)) notFound();
     const d = getDictionary(locale);
+    // The page's main heading names the site in both spellings; visually hidden so the design stays the same.
+    const heading = <h1 className="sr-only">চিন্তাঙ্গন | Chintangan — {d.tagline}</h1>;
 
     // Everything is fetched in one parallel round (all cached), so the home page does not wait step by step.
     const categories = await getCategories(locale);
@@ -77,6 +79,7 @@ export default async function HomePage({ params }: Props) {
     if (latest.items.length === 0) {
         return (
             <div className="site-container py-10 sm:py-14">
+                {heading}
                 <EmptyState title={d.noStories} text={d.noStoriesText} />
             </div>
         );
@@ -94,6 +97,7 @@ export default async function HomePage({ params }: Props) {
 
     return (
         <div className="site-container py-8 sm:py-12">
+            {heading}
             <section aria-label={d.featured} className="grid gap-5 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                     <ArticleCard article={hero} locale={locale} size="lg" priority />
