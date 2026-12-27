@@ -1,5 +1,6 @@
 "use client";
 
+import { importImage } from "@/lib/actions/import-image";
 import { useActionState, useEffect, useMemo, useState } from "react";
 
 import { useT } from "@/components/admin/i18n";
@@ -270,6 +271,13 @@ export default function NewsForm({ initial, lang, dir, status, actions, categori
                         {uploading ? t("আপলোড হচ্ছে…") : cover ? t("ছবি বদলান") : t("ছবি আপলোড করুন")}
                         <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="sr-only" onChange={onCover} disabled={uploading} />
                     </label>
+                    <input type="url" dir="ltr" placeholder="ছবির লিংক দিয়ে Enter চাপুন" className={inputCls} onKeyDown={async (e) => {
+                        if (e.key !== "Enter") return;
+                        e.preventDefault();
+                        const box = e.currentTarget;
+                        const res = await importImage(box.value);
+                        if (res.url) { setCover(res.url); box.value = ""; } else alert(res.error);
+                    }} />
                     {cover && <button type="button" onClick={() => setCover(null)} className="text-sm text-red-700 dark:text-red-400">{t("ছবি সরান")}</button>}
                     {uploadErr && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{uploadErr}</p>}
                     <Field label={t("ছবির বিবরণ (alt)")}><input value={coverAlt} onChange={(e) => setCoverAlt(e.target.value)} maxLength={300} className={inputCls} /></Field>

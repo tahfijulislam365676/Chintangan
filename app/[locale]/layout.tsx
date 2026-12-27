@@ -1,3 +1,4 @@
+import AdSlot from "@/components/ad-slot";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -102,6 +103,7 @@ export default async function LocaleLayout({
 
             <main lang={locale} dir={dir} className="min-h-[60vh] w-full bg-background text-foreground dark:bg-transparent">
                 {children}
+                <AdSlot />
             </main>
 
             <Footer

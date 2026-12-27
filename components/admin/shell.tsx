@@ -58,6 +58,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
             { href: "/admin/team", label: "টিম ও ভূমিকা", icon: Users, perm: ["manage_staff", "manage_permissions"] },
             { href: "/admin/roles", label: "ভূমিকা ও অনুমতি", icon: ShieldCheck, perm: "manage_roles" },
             { href: "/admin/languages", label: "ভাষা ব্যবস্থাপনা", icon: Globe, perm: "manage_languages" },
+            { href: "/admin/ads", label: "বিজ্ঞাপন", icon: Share2, perm: "manage_settings" },
             { href: "/admin/social", label: "সোশ্যাল মিডিয়া লিংক", icon: Share2, perm: "manage_social" },
             { href: "/admin/settings", label: "সাইট সেটিংস", icon: Settings, perm: "manage_settings" },
             { href: "/admin/activity", label: "অ্যাক্টিভিটি লগ", icon: Activity, perm: "view_activity" },
