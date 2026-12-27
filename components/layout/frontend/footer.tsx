@@ -223,7 +223,7 @@ export default function Footer({ language, links, social, socialItems, about, ta
                         >
                             <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-white/70 dark:bg-[#080d2c]/80">
                                 <Image
-                                    src="/images/logo-192.png"
+                                    src="/images/chintangan-logo-192.png"
                                     alt="Chintangan Logo"
                                     width={48}
                                     height={48}

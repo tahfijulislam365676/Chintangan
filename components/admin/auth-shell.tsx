@@ -21,7 +21,7 @@ async function Inner({ title, subtitle, children }: { title: string; subtitle?: 
                     <div dir={ADMIN_LANG_META[lang].dir} className="glossy-card auth-card w-full max-w-md rounded-3xl p-7 sm:p-9">
                         <div className="mb-6 flex flex-col items-center gap-3 text-center">
                             <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-white/70 dark:bg-[#080d2c]/80">
-                                <Image src="/images/logo-192.png" alt="Chintangan" width={64} height={64} className="h-full w-full rounded-full object-contain p-1" />
+                                <Image src="/images/chintangan-logo-192.png" alt="Chintangan" width={64} height={64} className="h-full w-full rounded-full object-contain p-1" />
                             </span>
                             <h1 className="text-2xl text-[#060638] dark:text-white">{t(title)}</h1>
                             {subtitle && <p className="text-sm text-muted-foreground">{t(subtitle)}</p>}

@@ -106,7 +106,7 @@ export default function Header({ navigation, languages }: HeaderProps) {
                     >
                         <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-white/70 backdrop-blur-lg transition-colors duration-300 group-hover:border-cyan-400/60 dark:bg-[#080d2c]/80">
                             <Image
-                                src="/images/logo-192.png"
+                                src="/images/chintangan-logo-192.png"
                                 alt="Chintangan Logo"
                                 width={48}
                                 height={48}

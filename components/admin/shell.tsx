@@ -152,7 +152,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
     return (
         <Link href="/admin" className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-white/70 dark:bg-[#080d2c]/80">
-                <Image src="/images/logo-192.png" alt="" width={40} height={40} className="h-full w-full rounded-full object-contain p-0.5" />
+                <Image src="/images/chintangan-logo-192.png" alt="" width={40} height={40} className="h-full w-full rounded-full object-contain p-0.5" />
             </span>
             <span className="font-brand text-lg tracking-wide text-[#060638] dark:text-white">Chintangan</span>
             {!compact && <ShieldCheck size={16} className="text-cyan-600 dark:text-[#00F6FF]" aria-hidden="true" />}

@@ -223,7 +223,7 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
         articleSection: a.categoryName || undefined,
         keywords: a.tags.length ? a.tags.join(", ") : undefined,
         isAccessibleForFree: true,
-        publisher: { "@type": "NewsMediaOrganization", "@id": `${siteUrl}/#organization`, name: "Chintangan", alternateName: "চিন্তাঙ্গন", url: siteUrl, logo: { "@type": "ImageObject", url: `${siteUrl}/images/logo-512.png` } },
+        publisher: { "@type": "NewsMediaOrganization", "@id": `${siteUrl}/#organization`, name: "Chintangan", alternateName: "চিন্তাঙ্গন", url: siteUrl, logo: { "@type": "ImageObject", url: `${siteUrl}/images/chintangan-logo-512.png` } },
     };
 
     const shareClass = "water-hover rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:text-cyan-700 dark:hover:text-[#00F6FF]";
