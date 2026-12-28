@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import ArticleCard from "@/components/public/article-card";
-import CardGrid from "@/components/public/card-grid";
+import StorySlots from "@/components/public/story-slots";
 import { EmptyState } from "@/components/layout/frontend/page-shell";
 import { getArticles, getCategories, getSettings, type ArticleCard as Card } from "@/lib/data/public";
 import { getDictionary } from "@/lib/dictionary";
@@ -99,25 +99,31 @@ export default async function HomePage({ params }: Props) {
     return (
         <div className="site-container py-8 sm:py-12">
             {heading}
-            <section aria-label={d.featured} className="grid gap-5 lg:grid-cols-3">
-                <div className="lg:col-span-2">
-                    <ArticleCard article={hero} locale={locale} size="lg" priority />
-                </div>
-                <div className="grid content-start gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                    {side.map((a) => (
-                        <ArticleCard key={a.id} article={a} locale={locale} />
-                    ))}
-                </div>
-            </section>
+            {hero.cover || hero.hasVideo ? (
+                <section aria-label={d.featured} className="grid gap-5 lg:grid-cols-3">
+                    <div className="flex flex-col lg:col-span-2 [&>article]:flex-1">
+                        <ArticleCard article={hero} locale={locale} size="lg" priority />
+                    </div>
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+                        <StorySlots stories={side} locale={locale} />
+                    </div>
+                </section>
+            ) : (
+                // no picture for the lead story: a big card would be mostly empty, so all latest stories share one grid
+                <section aria-label={d.latest}>
+                    <SectionHeading title={d.latest} />
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <StorySlots stories={[hero, ...side, ...rest]} locale={locale} />
+                    </div>
+                </section>
+            )}
 
-            {rest.length > 0 && (
+            {(hero.cover || hero.hasVideo) && rest.length > 0 && (
                 <section className="mt-12" aria-label={d.latest}>
                     <SectionHeading title={d.latest} />
-                    <CardGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {rest.map((a) => (
-                            <ArticleCard key={a.id} article={a} locale={locale} />
-                        ))}
-                    </CardGrid>
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <StorySlots stories={rest} locale={locale} />
+                    </div>
                 </section>
             )}
 
@@ -126,11 +132,9 @@ export default async function HomePage({ params }: Props) {
                 .map(({ cat, data }) => (
                     <section key={cat.slug} className="mt-12" aria-label={cat.name}>
                         <SectionHeading title={cat.name} href={`/${locale}/${cat.slug}`} more={d.moreStories} />
-                        <CardGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            {data.items.map((a) => (
-                                <ArticleCard key={a.id} article={a} locale={locale} />
-                            ))}
-                        </CardGrid>
+                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                            <StorySlots stories={data.items} locale={locale} />
+                        </div>
                     </section>
                 ))}
         </div>

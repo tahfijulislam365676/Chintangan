@@ -25,6 +25,7 @@ export type ArticleCard = {
     summary: string;
     cover: string | null;
     coverAlt: string;
+    hasVideo: boolean;
     categorySlug: string | null;
     categoryName: string | null;
     publishedAt: string;
@@ -33,6 +34,9 @@ export type ArticleCard = {
     isSponsored: boolean;
     type: string;
 };
+
+/** Removes Markdown "**" marks left in summaries by copy and paste. */
+const plainSummary = (v: string | null | undefined) => (v ?? "").replace(/\*{2,}/g, " ").replace(/\s+/g, " ").trim();
 
 type Tr = { lang: string; name?: string; title?: string; description?: string | null };
 
@@ -243,9 +247,10 @@ export function toCard(r: TrCardRow, locale: Locale): ArticleCard {
         slug: r.slug,
         lang: r.lang as Locale,
         title: r.title,
-        summary: r.summary ?? "",
+        summary: plainSummary(r.summary),
         cover: a.cover_image_url || videoThumb(a.video_url),
         coverAlt: a.cover_image_alt ?? r.title,
+        hasVideo: !!a.video_url,
         categorySlug: a.category?.slug ?? null,
         categoryName: a.category ? pick(a.category.category_translations, locale)?.name ?? null : null,
         publishedAt: r.published_at,
@@ -403,7 +408,7 @@ export async function getArticle(locale: Locale, slug: string): Promise<ArticleR
             slug: tr.slug as string,
             title: tr.title as string,
             subtitle: (tr.subtitle as string | null) ?? "",
-            summary: (tr.summary as string | null) ?? "",
+            summary: plainSummary(tr.summary as string | null),
             body: tr.body as string,
             seoTitle: (tr.seo_title as string | null) ?? "",
             seoDescription: (tr.seo_description as string | null) ?? "",

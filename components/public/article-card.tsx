@@ -15,13 +15,13 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
     const big = size === "lg";
 
     return (
-        <article className={`glossy-card water-hover group flex cursor-pointer self-start overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col"}`}>
+        <article className={`glossy-card water-hover group flex cursor-pointer overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col"}`}>
             {article.cover ? (
                 <Link
                     href={href}
                     tabIndex={-1}
                     aria-hidden="true"
-                    className={`relative block shrink-0 overflow-hidden bg-muted ${size === "sm" ? "h-24 w-28 rounded-xl" : big ? "aspect-[16/9]" : "aspect-[16/10]"}`}
+                    className={`relative block shrink-0 overflow-hidden bg-muted ${size === "sm" ? "h-24 w-28 rounded-xl" : big ? "aspect-[16/9] lg:aspect-auto lg:min-h-80 lg:flex-1" : "aspect-[16/10]"}`}
                 >
                     <Image
                         src={article.cover}
@@ -32,9 +32,14 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                 </Link>
-            ) : null /* no picture: no empty picture box, the card is just text */}
+            ) : article.hasVideo ? (
+                // a video without a thumbnail still gets a picture area with a play sign
+                <div aria-hidden="true" className={`grid shrink-0 place-items-center bg-[#060638] text-4xl text-white ${size === "sm" ? "h-24 w-28 rounded-xl" : "aspect-[16/10]"}`}>
+                    ▶
+                </div>
+            ) : null /* no picture or video: the card is just text */}
 
-            <div className={`flex min-w-0 flex-1 flex-col ${size === "sm" ? "" : "p-4 sm:p-5"}`}>
+            <div className={`flex min-w-0 flex-col ${big && article.cover ? "" : "flex-1"} ${size === "sm" ? "" : "p-4 sm:p-5"}`}>
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
                     {article.isBreaking && (
                         <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-white">{d.breaking}</span>
@@ -49,7 +54,7 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
                     )}
                 </div>
 
-                <h3 className={`[overflow-wrap:anywhere] ${big ? "text-2xl sm:text-3xl" : size === "sm" ? "text-base" : "text-lg"} leading-snug text-[#060638] dark:text-white`}>
+                <h3 className={`[overflow-wrap:anywhere] ${big ? "" : "line-clamp-3"} ${big ? "text-2xl sm:text-3xl" : size === "sm" ? "text-base" : "text-lg"} leading-snug text-[#060638] dark:text-white`}>
                     <Link href={href} className="after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-cyan-700 dark:hover:text-[#00F6FF]">
                         {article.title}
                     </Link>
