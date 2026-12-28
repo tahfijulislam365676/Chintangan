@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import AdSlot from "@/components/ad-slot";
 import ArticleCard from "@/components/public/article-card";
-import StorySlots from "@/components/public/story-slots";
+import { NewsGrid } from "@/components/public/story-slots";
 import { EmptyState } from "@/components/layout/frontend/page-shell";
 import { getArticles, getCategories, getSettings, type ArticleCard as Card } from "@/lib/data/public";
 import { getDictionary } from "@/lib/dictionary";
@@ -91,7 +92,7 @@ export default async function HomePage({ params }: Props) {
     const hero = take(featured.items[0] ?? latest.items[0]);
     const seen = new Set<string>();
     const sideSource = [...featured.items.slice(1), ...latest.items].filter((a) => !used.has(a.id) && !seen.has(a.id) && !!seen.add(a.id));
-    const side = sideSource.slice(0, 2).map(take);
+    const side = sideSource.slice(0, 3).map(take);
     const rest = latest.items.filter((a) => !used.has(a.id)).slice(0, 9);
 
     const highlights = highlightCats.map((c, i) => ({ cat: c, data: highlightData[i] }));
@@ -104,16 +105,26 @@ export default async function HomePage({ params }: Props) {
                     <div className="flex flex-col lg:col-span-2 [&>article]:flex-1">
                         <ArticleCard article={hero} locale={locale} size="lg" priority />
                     </div>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                        <StorySlots stories={side} locale={locale} />
+                    <div className="flex flex-col gap-4">
+                        <AdSlot position="featured" className="" />
+                        {/* secondary stories are compact, side by side picture and headline */}
+                        {side.map((a) => (
+                            <div key={a.id} className="flex flex-col lg:flex-1 [&>article]:flex-1">
+                                <ArticleCard article={a} locale={locale} size="sm" />
+                            </div>
+                        ))}
                     </div>
                 </section>
             ) : (
                 // no picture for the lead story: a big card would be mostly empty, so all latest stories share one grid
                 <section aria-label={d.latest}>
+                    <AdSlot position="featured" className="mb-5" />
                     <SectionHeading title={d.latest} />
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <StorySlots stories={[hero, ...side, ...rest]} locale={locale} />
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+                        <div className="min-w-0 flex-1">
+                            <NewsGrid stories={[hero, ...side, ...rest]} locale={locale} />
+                        </div>
+                        <AdSlot position="grid" className="lg:w-[300px] lg:shrink-0" />
                     </div>
                 </section>
             )}
@@ -121,20 +132,23 @@ export default async function HomePage({ params }: Props) {
             {(hero.cover || hero.hasVideo) && rest.length > 0 && (
                 <section className="mt-12" aria-label={d.latest}>
                     <SectionHeading title={d.latest} />
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <StorySlots stories={rest} locale={locale} />
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+                        <div className="min-w-0 flex-1">
+                            <NewsGrid stories={rest} locale={locale} />
+                        </div>
+                        <AdSlot position="grid" className="lg:w-[300px] lg:shrink-0" />
                     </div>
                 </section>
             )}
+
+            <AdSlot position="section" className="mt-12" />
 
             {highlights
                 .filter((h) => h.data.items.length > 0)
                 .map(({ cat, data }) => (
                     <section key={cat.slug} className="mt-12" aria-label={cat.name}>
                         <SectionHeading title={cat.name} href={`/${locale}/${cat.slug}`} more={d.moreStories} />
-                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            <StorySlots stories={data.items} locale={locale} />
-                        </div>
+                        <NewsGrid stories={data.items} locale={locale} />
                     </section>
                 ))}
         </div>

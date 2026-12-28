@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import StorySlots from "@/components/public/story-slots";
+import { NewsGrid } from "@/components/public/story-slots";
 import PageShell, { EmptyState } from "@/components/layout/frontend/page-shell";
 import { searchArticles } from "@/lib/data/public";
 import { getDictionary } from "@/lib/dictionary";
@@ -47,9 +47,7 @@ async function Results({ params, searchParams }: Props) {
                 <EmptyState title={d.noResults} text={d.noResultsText} />
             ) : (
                 <>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <StorySlots stories={items} locale={locale} />
-                    </div>
+                    <NewsGrid stories={items} locale={locale} />
                     {pages > 1 && (
                         <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
                             {page > 1 ? (

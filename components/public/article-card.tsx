@@ -15,20 +15,20 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
     const big = size === "lg";
 
     return (
-        <article className={`glossy-card water-hover group flex cursor-pointer overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col"}`}>
+        <article className={`glossy-card water-hover group flex cursor-pointer overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col @2xl:flex-row"}`}>
             {article.cover ? (
                 <Link
                     href={href}
                     tabIndex={-1}
                     aria-hidden="true"
-                    className={`relative block shrink-0 overflow-hidden bg-muted ${size === "sm" ? "h-24 w-28 rounded-xl" : big ? "aspect-[16/9] lg:aspect-auto lg:min-h-80 lg:flex-1" : "aspect-[16/10]"}`}
+                    className={`relative block shrink-0 overflow-hidden bg-muted ${size === "sm" ? "h-24 w-28 rounded-xl" : big ? "aspect-[16/9] lg:aspect-auto lg:min-h-80 lg:flex-1" : "aspect-[16/10] @2xl:aspect-auto @2xl:min-h-72 @2xl:w-1/2"}`}
                 >
                     <Image
                         src={article.cover}
                         alt=""
                         fill
                         priority={priority}
-                        sizes={big ? "(min-width: 1024px) 720px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"}
+                        sizes={size === "sm" ? "112px" : big ? "(min-width: 1024px) 720px, 100vw" : "(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"}
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                 </Link>

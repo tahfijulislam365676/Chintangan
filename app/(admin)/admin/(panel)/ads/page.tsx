@@ -3,12 +3,13 @@ import { updateTag } from "next/cache";
 import AdMedia, { isVideoLink } from "@/components/ad-media";
 import { btnGhost, btnPrimary, Card, Field, inputCls, Notice, PageTitle } from "@/components/admin/ui";
 import { importImage } from "@/lib/actions/import-image";
+import { AD_SLOTS } from "@/lib/ad-slots";
 import { requirePerm } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 export const instant = false;
 
-const PLACES = [["header", "হেডারের নিচে"], ["sidebar", "সংবাদের পাশে"], ["article", "সংবাদের মাঝখানে"], ["footer", "ফুটারের আগে"]];
+const PLACES = Object.entries(AD_SLOTS).map(([key, s]) => [key, `${s.label} (${s.desktop.join("×")}, সর্বোচ্চ ${s.max}টি)`]);
 
 type Row = { id: string; name: string; link_url: string; positions: string[]; pages: string; starts_on: string | null; ends_on: string | null; active: boolean };
 
@@ -72,7 +73,7 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
     const { data, error } = await (await createServerSupabase()).from("ads").select("*").order("created_at", { ascending: false });
     return (
         <>
-            <PageTitle title="বিজ্ঞাপন" hint="কোথায়, কোন পাতায় ও কত দিন দেখাবে তা বেছে নিন। সংবাদের পাশে ও মাঝখানের বিজ্ঞাপন শুধু সংবাদের পাতায় দেখায়।" />
+            <PageTitle title="বিজ্ঞাপন" hint="কোথায়, কোন পাতায় ও কত দিন দেখাবে তা বেছে নিন। সংবাদের পাশে, মাঝখানে ও সম্পর্কিত খবরের আগে-পরের বিজ্ঞাপন শুধু সংবাদের পাতায় দেখায়। প্রধান খবরের পাশের জায়গাটি শুধু প্রথম পাতায়। বন্ধনীতে ছবির প্রস্তাবিত মাপ দেওয়া আছে।" />
             {((await searchParams).error || error) && <Notice kind="error">সংরক্ষণ করা যায়নি। লিংক দুটি ও ডেটাবেজের ads টেবিল যাচাই করুন।</Notice>}
             <Card><AdForm /></Card>
             {(data ?? []).map((a) => (

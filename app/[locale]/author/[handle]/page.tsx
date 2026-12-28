@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import PageShell, { EmptyState } from "@/components/layout/frontend/page-shell";
-import StorySlots from "@/components/public/story-slots";
+import { NewsGrid } from "@/components/public/story-slots";
 import { getAuthor } from "@/lib/data/public";
 import { isLocale } from "@/lib/i18n";
 import { nrText } from "@/lib/newsroom-text";
@@ -48,7 +48,7 @@ async function View({ params }: Props) {
             )}
             <h2 className="mb-4 text-xl">{x.authorStories}</h2>
             {a.stories.length === 0 ? <EmptyState title={x.authorStories} text={x.noStories} /> : (
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"><StorySlots stories={a.stories} locale={locale} /></div>
+                <NewsGrid stories={a.stories} locale={locale} />
             )}
             <p className="mt-8"><Link href={`/${locale}/team`} className="font-semibold text-cyan-700 hover:underline dark:text-[#00F6FF]">{x.allTeam} →</Link></p>
         </PageShell>

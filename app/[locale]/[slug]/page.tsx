@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import StorySlots from "@/components/public/story-slots";
+import { NewsGrid } from "@/components/public/story-slots";
 import VideoPlayer from "@/components/public/video-player";
 import SaveButton from "@/components/public/save-button";
 import ViewCounter from "@/components/public/view-counter";
@@ -141,9 +141,13 @@ async function Content({ params, searchParams }: Props) {
                     <EmptyState title={d.noStories} text={d.noStoriesText} />
                 ) : (
                     <>
-                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                            <StorySlots stories={items} locale={locale} />
+                        <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+                            <div className="min-w-0 flex-1">
+                                <NewsGrid stories={items} locale={locale} />
+                            </div>
+                            <AdSlot position="grid" className="lg:w-[300px] lg:shrink-0" />
                         </div>
+                        <AdSlot position="section" className="mt-8" />
                         {pages > 1 && (
                             <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
                                 {page > 1 ? (
@@ -242,7 +246,8 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
             />
             <ViewCounter articleId={a.id} />
 
-            <div className="mx-auto min-w-0 max-w-3xl">
+            <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:justify-center">
+            <div className="w-full min-w-0 max-w-3xl">
                 {fellBack && (
                     <p className="mb-6 rounded-xl border border-border bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
                         {d.notTranslated}
@@ -294,14 +299,9 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
                         ))}
                     </aside>
                 )}
-                <div className="flex flex-col gap-6 lg:flex-row">
-                    <div className="min-w-0 flex-1">
-                        <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[0] }} />
-                        <AdSlot position="article" className="my-6" />
-                        {splitBody(a.body)[1] && <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[1] }} />}
-                    </div>
-                    <AdSlot position="sidebar" className="shrink-0 lg:w-72" />
-                </div>
+                <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[0] }} />
+                <AdSlot position="article" className="my-6" />
+                {splitBody(a.body)[1] && <div className="article-body" dangerouslySetInnerHTML={{ __html: splitBody(a.body)[1] }} />}
 
                 {a.sources && (
                     <section className="mt-8 border-t border-border pt-5">
@@ -329,15 +329,17 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
                     <SaveButton articleId={a.id} locale={locale} labels={{ save: d.accSave, saved: d.accSavedBtn, signIn: d.accSignInToSave }} />
                 </div>
             </div>
+            <AdSlot position="sidebar" className="w-full lg:w-[300px] lg:shrink-0" />
+            </div>
 
+            <AdSlot position="before_related" className="mx-auto mt-10 max-w-5xl" />
             {related.length > 0 && (
                 <section className="mx-auto mt-14 max-w-5xl" aria-label={d.related}>
                     <h2 className="mb-5 border-b border-border pb-3 text-2xl">{d.related}</h2>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <StorySlots stories={related} locale={locale} />
-                    </div>
+                    <NewsGrid stories={related} locale={locale} />
                 </section>
             )}
+            <AdSlot position="after_related" className="mx-auto mt-10 max-w-5xl" />
         </article>
     );
 }
