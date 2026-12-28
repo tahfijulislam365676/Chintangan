@@ -15,7 +15,7 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
     const big = size === "lg";
 
     return (
-        <article className={`glossy-card water-hover group flex overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col"}`}>
+        <article className={`glossy-card water-hover group flex cursor-pointer self-start overflow-hidden rounded-2xl ${size === "sm" ? "flex-row gap-4 p-3" : "flex-col"}`}>
             {article.cover ? (
                 <Link
                     href={href}
@@ -43,14 +43,14 @@ export default function ArticleCard({ article, locale, size = "md", priority = f
                         <span className="rounded-full border border-border px-2.5 py-0.5 text-muted-foreground">{d.sponsored}</span>
                     )}
                     {article.categoryName && (
-                        <Link href={`/${locale}/${article.categorySlug}`} className="text-cyan-700 hover:underline dark:text-[#00F6FF]">
+                        <Link href={`/${locale}/${article.categorySlug}`} className="relative z-[2] text-cyan-700 hover:underline dark:text-[#00F6FF]">
                             {article.categoryName}
                         </Link>
                     )}
                 </div>
 
                 <h3 className={`[overflow-wrap:anywhere] ${big ? "text-2xl sm:text-3xl" : size === "sm" ? "text-base" : "text-lg"} leading-snug text-[#060638] dark:text-white`}>
-                    <Link href={href} className="hover:text-cyan-700 dark:hover:text-[#00F6FF]">
+                    <Link href={href} className="after:absolute after:inset-0 after:z-[1] after:content-[''] hover:text-cyan-700 dark:hover:text-[#00F6FF]">
                         {article.title}
                     </Link>
                 </h3>

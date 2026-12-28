@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import ArticleCard from "@/components/public/article-card";
+import CardGrid from "@/components/public/card-grid";
 import VideoPlayer from "@/components/public/video-player";
 import SaveButton from "@/components/public/save-button";
 import ViewCounter from "@/components/public/view-counter";
@@ -141,11 +142,11 @@ async function Content({ params, searchParams }: Props) {
                     <EmptyState title={d.noStories} text={d.noStoriesText} />
                 ) : (
                     <>
-                        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        <CardGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                             {items.map((a) => (
                                 <ArticleCard key={a.id} article={a} locale={locale} />
                             ))}
-                        </div>
+                        </CardGrid>
                         {pages > 1 && (
                             <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
                                 {page > 1 ? (
@@ -335,11 +336,11 @@ async function ArticleView({ locale, article: a, fellBack }: { locale: Locale; a
             {related.length > 0 && (
                 <section className="mx-auto mt-14 max-w-5xl" aria-label={d.related}>
                     <h2 className="mb-5 border-b border-border pb-3 text-2xl">{d.related}</h2>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <CardGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {related.map((x) => (
                             <ArticleCard key={x.id} article={x} locale={locale} />
                         ))}
-                    </div>
+                    </CardGrid>
                 </section>
             )}
         </article>

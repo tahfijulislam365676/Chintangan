@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import ArticleCard from "@/components/public/article-card";
+import CardGrid from "@/components/public/card-grid";
 import { AuthPanel, DeleteAccount, PasswordForm, ProfileForm } from "@/components/public/account-forms";
 import PageShell from "@/components/layout/frontend/page-shell";
 import { readerDeleteAccount, readerSignOut } from "@/lib/actions/reader";
@@ -66,9 +67,9 @@ async function Content({ params, searchParams }: { params: Promise<{ locale: str
                     {cards.length === 0 ? (
                         <p className="text-muted-foreground">{d.accSavedEmpty}</p>
                     ) : (
-                        <div className="grid gap-5 sm:grid-cols-2">
+                        <CardGrid className="grid gap-5 sm:grid-cols-2">
                             {cards.map((c) => <ArticleCard key={c.id} article={c} locale={locale} />)}
-                        </div>
+                        </CardGrid>
                     )}
                 </section>
 

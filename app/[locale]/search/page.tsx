@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import ArticleCard from "@/components/public/article-card";
+import CardGrid from "@/components/public/card-grid";
 import PageShell, { EmptyState } from "@/components/layout/frontend/page-shell";
 import { searchArticles } from "@/lib/data/public";
 import { getDictionary } from "@/lib/dictionary";
@@ -47,11 +48,11 @@ async function Results({ params, searchParams }: Props) {
                 <EmptyState title={d.noResults} text={d.noResultsText} />
             ) : (
                 <>
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <CardGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {items.map((a) => (
                             <ArticleCard key={a.id} article={a} locale={locale} />
                         ))}
-                    </div>
+                    </CardGrid>
                     {pages > 1 && (
                         <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
                             {page > 1 ? (
