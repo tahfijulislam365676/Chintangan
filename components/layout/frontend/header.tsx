@@ -96,13 +96,13 @@ export default function Header({ navigation, languages }: HeaderProps) {
             <div className="site-container">
 
                 {/* FIRST ROW */}
-                <div className="grid h-[76px] grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[220px_minmax(0,1fr)_220px] md:gap-5">
+                <div className="grid h-[76px] grid-cols-[1fr_auto] items-center gap-2 sm:gap-4 md:grid-cols-[220px_minmax(0,1fr)_220px] md:gap-5">
 
                     {/* LOGO */}
                     <Link
                         href={basePath}
                         aria-label={d.homeAria}
-                        className="water-hover group flex w-fit items-center gap-3 rounded-2xl px-2 py-1.5"
+                        className="water-hover group flex w-fit min-w-0 items-center gap-2 rounded-2xl py-1.5 sm:gap-3 sm:px-2"
                     >
                         <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-cyan-400/30 bg-white/70 backdrop-blur-lg transition-colors duration-300 group-hover:border-cyan-400/60 dark:bg-[#080d2c]/80">
                             <Image
@@ -116,7 +116,7 @@ export default function Header({ navigation, languages }: HeaderProps) {
                         </span>
 
                         <span
-                            className={`${isBangla ? "font-bangla" : "font-brand"} text-xl leading-none tracking-wide text-[#060638] transition-colors duration-300 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-[#00F6FF]`}
+                            className={`${isBangla ? "font-bangla" : "font-brand"} text-lg leading-none tracking-wide sm:text-xl text-[#060638] transition-colors duration-300 group-hover:text-cyan-700 dark:text-white dark:group-hover:text-[#00F6FF]`}
                         >
                             {isBangla ? "চিন্তাঙ্গন" : "Chintangan"}
                         </span>
@@ -152,7 +152,7 @@ export default function Header({ navigation, languages }: HeaderProps) {
                     </form>
 
                     {/* ACCOUNT + MOBILE MENU */}
-                    <div className="flex items-center justify-end gap-3">
+                    <div className="flex items-center justify-end gap-2 sm:gap-3">
                         <Link
                             href={`${basePath}/account`}
                             aria-label={labels.account}

@@ -75,6 +75,8 @@ export const metadata: Metadata = {
     verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
+const LANG_AUTO_SCRIPT = `try{if(document.cookie.indexOf("lang_auto=1")>-1&&location.pathname==="/en"){document.cookie="lang_auto=;path=/;max-age=0";var z=Intl.DateTimeFormat().resolvedOptions().timeZone;if(z==="Asia/Dhaka"||z==="Asia/Dacca")location.replace("/bn"+location.search)}}catch(e){}`;
+
 export default function RootLayout({
     children,
 }: Readonly<{
@@ -92,6 +94,8 @@ export default function RootLayout({
                 <div aria-hidden="true" className="bg-orb bg-orb-a" />
                 <div aria-hidden="true" className="bg-orb bg-orb-b" />
                 <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+                {/* Sent from "/" to English by guess: a device on Bangladesh time gets Bengali instead. */}
+                <Script id="lang-auto" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: LANG_AUTO_SCRIPT }} />
                 <ThemeProvider>
                     {children}
                 </ThemeProvider>

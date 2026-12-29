@@ -39,18 +39,36 @@ export default function StorySlots({ stories, locale }: { stories: Card[]; local
 export function NewsGrid({ stories, locale }: { stories: Card[]; locale: Locale }) {
     const slots = group(stories);
     const n = slots.length;
-    const halves = n % 3 === 2 ? 2 : n % 3 === 1 ? 4 : 0; // how many last cells are half-width on desktop
+    const halves = n % 3 === 2 ? 2 : n % 3 === 1 && n > 1 ? 4 : 0; // cells in the last rows that are not thirds
     return (
-        <div className="grid gap-5 sm:grid-cols-6">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-12">
             {slots.map((slot, i) => {
-                const tablet = n % 2 === 1 && i === n - 1 ? "sm:col-span-6" : "sm:col-span-3";
-                const desktop = n === 1 ? "lg:col-span-6" : i >= n - halves ? "lg:col-span-3" : "lg:col-span-2";
+                const tablet = n % 2 === 1 && i === n - 1 ? "sm:col-span-12" : "sm:col-span-6";
+                const desktop = n === 1 ? "lg:col-span-12" : i >= n - halves ? (halves === 4 ? "lg:col-span-3" : "lg:col-span-6") : "lg:col-span-4";
                 return (
                     <div key={slot[0].id} className={`@container flex flex-col ${tablet} ${desktop} ${alone(slot)}`}>
                         <div className="flex flex-1 flex-col gap-5 @2xl:flex-row [&>article]:flex-1">{cards(slot, locale)}</div>
                     </div>
                 );
             })}
+        </div>
+    );
+}
+
+/** A category block: one lead story with a picture, the others as a headline list beside it. */
+export function LeadAndList({ stories, locale }: { stories: Card[]; locale: Locale }) {
+    const lead = stories.find(hasMedia);
+    if (!lead || stories.length < 3) return <NewsGrid stories={stories} locale={locale} />;
+    return (
+        <div className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-2">
+            <div className="flex flex-col">
+                <ArticleCard article={lead} locale={locale} size="lg" />
+            </div>
+            <div className="flex flex-col gap-4">
+                {stories.filter((a) => a !== lead).map((a) => (
+                    <ArticleCard key={a.id} article={a} locale={locale} size="sm" />
+                ))}
+            </div>
         </div>
     );
 }

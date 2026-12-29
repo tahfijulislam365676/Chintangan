@@ -9,7 +9,7 @@ import { hasSupabase, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 /**
  * Handles "/" (language choice) and returns real 404s for unknown URLs.
  * Priority: 1) the visitor's saved choice (cookie)  2) Bangladesh visitors → Bengali
- * 3) browser Accept-Language  4) English.
+ * 3) Bengali anywhere in the browser languages  4) device clock set to Bangladesh  5) English.
  * An explicit choice (cookie, set by the language switcher) is never overridden.
  */
 export async function proxy(request: NextRequest) {
@@ -86,7 +86,10 @@ export async function proxy(request: NextRequest) {
         }
     }
 
-    return NextResponse.redirect(new URL(`/${locale}`, request.url));
+    const response = NextResponse.redirect(new URL(`/${locale}`, request.url));
+    // An English guess without a saved choice: let the browser check its clock (see app/layout.tsx).
+    if (!saved && locale === "en") response.cookies.set("lang_auto", "1", { path: "/", maxAge: 60, sameSite: "lax" });
+    return response;
 }
 
 export const config = {

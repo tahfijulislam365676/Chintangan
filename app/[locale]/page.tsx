@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 
 import AdSlot from "@/components/ad-slot";
 import ArticleCard from "@/components/public/article-card";
-import { NewsGrid } from "@/components/public/story-slots";
+import { LeadAndList, NewsGrid } from "@/components/public/story-slots";
 import { EmptyState } from "@/components/layout/frontend/page-shell";
 import { getArticles, getCategories, getSettings, type ArticleCard as Card } from "@/lib/data/public";
 import { getDictionary } from "@/lib/dictionary";
@@ -75,7 +75,7 @@ export default async function HomePage({ params }: Props) {
     const [latest, featured, ...highlightData] = await Promise.all([
         getArticles({ locale, limit: 16 }),
         getArticles({ locale, featured: true, limit: 3 }),
-        ...highlightCats.map((c) => getArticles({ locale, categorySlug: c.slug, limit: 3 })),
+        ...highlightCats.map((c) => getArticles({ locale, categorySlug: c.slug, limit: 5 })),
     ]);
 
     if (latest.items.length === 0) {
@@ -92,7 +92,7 @@ export default async function HomePage({ params }: Props) {
     const hero = take(featured.items[0] ?? latest.items[0]);
     const seen = new Set<string>();
     const sideSource = [...featured.items.slice(1), ...latest.items].filter((a) => !used.has(a.id) && !seen.has(a.id) && !!seen.add(a.id));
-    const side = sideSource.slice(0, 3).map(take);
+    const side = sideSource.slice(0, 4).map(take);
     const rest = latest.items.filter((a) => !used.has(a.id)).slice(0, 9);
 
     const highlights = highlightCats.map((c, i) => ({ cat: c, data: highlightData[i] }));
@@ -101,15 +101,15 @@ export default async function HomePage({ params }: Props) {
         <div className="site-container py-8 sm:py-12">
             {heading}
             {hero.cover || hero.hasVideo ? (
-                <section aria-label={d.featured} className="grid gap-5 lg:grid-cols-3">
-                    <div className="flex flex-col lg:col-span-2 [&>article]:flex-1">
+                <section aria-label={d.featured} className="grid grid-cols-1 gap-x-8 gap-y-5 lg:grid-cols-3">
+                    <div className="flex flex-col lg:col-span-2">
                         <ArticleCard article={hero} locale={locale} size="lg" priority />
                     </div>
                     <div className="flex flex-col gap-4">
                         <AdSlot position="featured" className="" />
                         {/* secondary stories are compact, side by side picture and headline */}
                         {side.map((a) => (
-                            <div key={a.id} className="flex flex-col lg:flex-1 [&>article]:flex-1">
+                            <div key={a.id} className="flex flex-col ">
                                 <ArticleCard article={a} locale={locale} size="sm" />
                             </div>
                         ))}
@@ -148,7 +148,7 @@ export default async function HomePage({ params }: Props) {
                 .map(({ cat, data }) => (
                     <section key={cat.slug} className="mt-12" aria-label={cat.name}>
                         <SectionHeading title={cat.name} href={`/${locale}/${cat.slug}`} more={d.moreStories} />
-                        <NewsGrid stories={data.items} locale={locale} />
+                        <LeadAndList stories={data.items} locale={locale} />
                     </section>
                 ))}
         </div>
